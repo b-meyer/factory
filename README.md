@@ -105,4 +105,4 @@ az staticwebapp secrets list -g rg-factory-prod -n stapp-factory-prod --query "p
 
 - **SPA fallback** — unmatched routes rewrite to `/index.html`.
 - **Caching** — HTML is served `no-cache`; the hashed `/assets/*` bundle gets `max-age=31536000, immutable`.
-- **Security headers** — a `Content-Security-Policy` plus HSTS, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: SAMEORIGIN` and `X-Content-Type-Options: nosniff`. The CSP is self-only except where the site needs more: styles and fonts from `https://icons.bmeyer.xyz`, `data:`/`blob:` images, and `blob:` workers and connections for pixi.js and three.js. Adding another external origin means widening the matching directive.
+- **Security headers** — a `Content-Security-Policy` plus HSTS, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: SAMEORIGIN` and `X-Content-Type-Options: nosniff`. The CSP is self-only except where the site needs more: `data:`/`blob:` images, and `blob:` workers and connections for pixi.js and three.js. Adding another external origin means widening the matching directive.

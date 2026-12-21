@@ -100,9 +100,7 @@
                 :key="`${color.H}${color.S}${color.L}`"
                 :style="{ backgroundColor: colorStore.RGB(color) }"
                 class="block h-20 w-20"
-              >
-                &nbsp;
-              </div>
+              ></div>
             </div>
             <div class="flex">
               <div
@@ -110,9 +108,7 @@
                 :key="`${color.H}${color.S}${color.L}`"
                 :style="{ backgroundColor: colorStore.RGB(color) }"
                 class="block h-20 w-20"
-              >
-                &nbsp;
-              </div>
+              ></div>
             </div>
           </div>
           <div
