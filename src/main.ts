@@ -1,7 +1,3 @@
-// PixiJS normally builds shader/uniform sync functions with `new Function`, which the site's CSP
-// (script-src 'self', no 'unsafe-eval') blocks. This polyfill installs eval-free versions.
-// oxlint-disable-next-line import/no-unassigned-import -- side-effect polyfill
-import 'pixi.js/unsafe-eval';
 import { createSSGApp } from '@quickwire/qssg';
 import { createPinia } from 'pinia';
 import { routes } from 'vue-router/auto-routes';

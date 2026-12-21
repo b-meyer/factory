@@ -62,12 +62,12 @@
 
 <script setup lang="ts">
 import { useHead } from '@unhead/vue';
-import { Application, Graphics } from 'pixi.js';
 /// Single Involute Spur Gear Generator
-/// Renders a 2D gear profile using Pixi.js, with interactive controls for teeth, pressure angle, and resolution.
+/// Renders a 2D gear profile on an HTML5 canvas, with interactive controls for teeth, pressure angle, and resolution.
 /// Implements the same rolling-rack involute algorithm as GetTooth in functions.ts, but inline with
 /// optional visualization of intermediate construction geometry (tooth lines, pitch circles).
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { CanvasSurface, Graphics } from '@/scripts/canvas2d';
 import { GetDistance, GetIntersection } from '@/scripts/functions';
 import { SITE } from '@/site';
 /// Setup
@@ -76,7 +76,7 @@ useHead({
   meta: [{ name: 'description', content: 'Involute spur gear generator.' }],
 });
 /// Data
-const Surface = new Application(); // Pixi.js application instance
+const Surface = new CanvasSurface(); // Canvas 2D surface
 const N = ref<number>(12); // Number of teeth
 const PA_Deg = ref<number>(25); // Pressure angle in degrees
 const Steps = ref<number>(10); // Involute resolution (steps per tooth angle)
@@ -285,7 +285,7 @@ const Init = () => {
   // Draw red dots at each outline point for visualization
   const points = new Graphics();
   outline.map((x) => points.circle(x[0], x[1], 2));
-  // oxlint-disable-next-line unicorn/no-array-fill-with-reference-type -- pixi Graphics#fill, not Array#fill
+  // oxlint-disable-next-line unicorn/no-array-fill-with-reference-type -- Graphics#fill, not Array#fill
   points.fill({ color: 0xff0000 });
   Surface.stage.addChild(points);
 
@@ -304,13 +304,14 @@ const Init = () => {
   Surface.render();
 };
 /// Lifecycle
-onMounted(async () => {
+onMounted(() => {
   const viewport = document.getElementById('viewport')!;
-  // Initialize Pixi.js: transparent background, antialiased, sized to viewport, manual rendering
-  await Surface.init({ backgroundAlpha: 0, antialias: true, resizeTo: viewport, autoStart: false });
-  viewport.appendChild(Surface.canvas);
+  // Canvas 2D surface: transparent, sized to the viewport, scaled for HiDPI, redrawn on resize.
+  // The addendum is sized once from the initial viewport height, as before.
+  Surface.mount(viewport, Init);
   Surface.stage.rotation = Math.PI; // Flip 180° so Y-up matches gear coordinate system
   A.value = Surface.screen.height / 5; // Addendum sized to ~20% of viewport height
   Init();
 });
+onUnmounted(() => Surface.destroy());
 </script>
