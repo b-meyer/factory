@@ -66,6 +66,7 @@ src/
   styles/       main.css (Tailwind import, utilities) + theme.css (@theme tokens)
   images/       Images imported by pages
 public/         Static assets + staticwebapp.config.json (served as-is)
+infra/          Azure Bicep deployment (main.bicep, main.bicepparam)
 vendor/         Vendored @quickwire/qssg tarball
 index.html      App shell (icon stylesheets, body classes)
 vite.config.ts  Plugins (vue, vue-router, tailwind, qssg), @/ alias, port 51460, fmt/lint config
@@ -79,9 +80,26 @@ Pages are prerendered in Node, so browser-only APIs (`document`, `localStorage`,
 
 Tokens are declared in `src/styles/theme.css` via `@theme inline`: a custom palette (`gray-25` … `gray-975`, `primary-*`, and so on), breakpoints from `xs` (400px) to `5xl` (2000px), pixel-literal spacing (`p-20` = 20px) and pixel text sizes (`text-22` = 22px). Shared component classes (`card`, `btn`, `tab`, `border-input`, `grid-table`, …) are `@utility` blocks in `src/styles/main.css`.
 
-## Deploy
+## Infrastructure & Deploy
 
-[`.github/workflows/azure-static-web-apps-nice-moss-06e7b3c10.yml`](./.github/workflows/azure-static-web-apps-nice-moss-06e7b3c10.yml) runs on a push to `release` or a manual run. It installs Node 24 and pnpm (via corepack, version from `packageManager`), runs `vp check`, builds with `vp run build`, and uploads the prebuilt `dist/` to the `nice-moss-06e7b3c10` Static Web App. The deploy token is the repository secret `AZURE_STATIC_WEB_APPS_API_TOKEN_NICE_MOSS_06E7B3C10`.
+### One-time Azure provisioning (`infra/`)
+
+Resources follow Azure Cloud Adoption Framework (CAF) naming (`rg-factory-prod` / `stapp-factory-prod`, region `centralus`, `Free` SKU):
+
+```bash
+az group create -n rg-factory-prod -l centralus
+az deployment group create -g rg-factory-prod -f infra/main.bicep -p infra/main.bicepparam
+```
+
+Then copy the SWA deployment token into the GitHub repository secret `AZURE_STATIC_WEB_APPS_API_TOKEN`:
+
+```bash
+az staticwebapp secrets list -g rg-factory-prod -n stapp-factory-prod --query "properties.apiKey" -o tsv | gh secret set AZURE_STATIC_WEB_APPS_API_TOKEN
+```
+
+### CI/CD
+
+[`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) runs `vp check` and `vp run build` on pull requests targeting `main`/`release`, and deploys the prebuilt `dist/` to `stapp-factory-prod` on pushes to `release` or manual `workflow_dispatch` runs using `secrets.AZURE_STATIC_WEB_APPS_API_TOKEN`.
 
 `public/staticwebapp.config.json` controls the edge:
 

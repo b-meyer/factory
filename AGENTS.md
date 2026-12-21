@@ -4,7 +4,7 @@ Machine-readable agent instructions. Humans read [README.md](./README.md).
 
 ## Project
 
-Factory: a sandbox UI for small projects (league pages, gear/motor tools, colour pickers, an icon browser). A single static site built with Vite+ (`vp`) + Vue 3 (`<script setup>`, TS strict) + Tailwind v4 (CSS-first) + `@quickwire/qssg` (static prerender) + file-based routing (`unplugin-vue-router`), with pinia, `@vueuse/core`, pixi.js and three. Built output deploys to one Azure Static Web App (`nice-moss-06e7b3c10`) via GitHub Actions. No backend, database, auth, or tests.
+Factory: a sandbox UI for small projects (league pages, gear/motor tools, colour pickers, an icon browser). A single static site built with Vite+ (`vp`) + Vue 3 (`<script setup>`, TS strict) + Tailwind v4 (CSS-first) + `@quickwire/qssg` (static prerender) + file-based routing (`unplugin-vue-router`), with pinia, `@vueuse/core`, pixi.js and three. Built output deploys to one Azure Static Web App (`stapp-factory-prod` in `rg-factory-prod`, provisioned from `infra/main.bicep`) via GitHub Actions. No backend, database, auth, or tests.
 
 The `pnpm-workspace.yaml` exists only for the dependency `catalog:` / overrides — this is **not** a monorepo; there are no workspace packages.
 
@@ -74,9 +74,10 @@ Never run `pnpm` / `npm` / `yarn` directly — use `vp`.
 - oxc auto-formats on save and via `vp check --fix` — write the code, let it format.
 - Deploys run only from the `release` branch (or a manual workflow run); don't change the trigger.
 
-## Deploy
+## Infrastructure & Deploy
 
-`.github/workflows/azure-static-web-apps-nice-moss-06e7b3c10.yml`: on push to `release` or `workflow_dispatch`, sets up Node 24, activates pnpm via corepack (version from `packageManager`), runs `pnpm install --frozen-lockfile`, `pnpm exec vp check`, `pnpm exec vp run build`, then uploads the prebuilt `dist/` with `azure/static-web-apps-deploy@v1` (`skip_app_build: true`). The deploy token is the repo secret `AZURE_STATIC_WEB_APPS_API_TOKEN_NICE_MOSS_06E7B3C10`.
+- `infra/main.bicep` + `infra/main.bicepparam`: provisions `Microsoft.Web/staticSites@2023-12-01` named `stapp-factory-prod` in `rg-factory-prod` (`centralus`, `Free` SKU, `provider: 'None'`, `skipGithubActionWorkflowGeneration: true`).
+- `.github/workflows/deploy.yml`: runs `pnpm exec vp check` and `pnpm exec vp run build` on PRs to `main`/`release`, and deploys prebuilt `dist/` on push to `release` or `workflow_dispatch` using `azure/static-web-apps-deploy@v1` (`skip_app_build: true`) and repository secret `AZURE_STATIC_WEB_APPS_API_TOKEN`.
 
 ## Verification
 
