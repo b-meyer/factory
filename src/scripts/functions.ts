@@ -1,5 +1,4 @@
-import { StorageSerializers, useLocalStorage } from '@vueuse/core';
-import type { RemovableRef, UseStorageOptions } from '@vueuse/core';
+import { onMounted, ref, watch } from 'vue';
 
 /// Array Prototype Extensions - adds sum, avg, groupBy to all arrays
 declare global {
@@ -38,13 +37,35 @@ Object.defineProperty(Array.prototype, 'groupBy', {
 // Extracts a regex capture group from a string (defaults to group 1)
 export const GetGroup = (regex: RegExp, value: string, index?: number): string | undefined =>
   regex.exec(value || '')?.[index || 1];
-// Typed localStorage wrapper using VueUse - serializes objects automatically.
-// initOnMounted: prerendered HTML uses defaultValue, so the stored value is read after hydration.
-export const UseLS = <T>(
-  id: string,
-  defaultValue: T,
-  options: UseStorageOptions<T> = { serializer: StorageSerializers.object, initOnMounted: true },
-): RemovableRef<T> => useLocalStorage(id, defaultValue, options);
+// Typed localStorage wrapper - serializes values as JSON automatically.
+// SSR-safe: starts from defaultValue (so prerendered HTML and the hydration pass match) and
+// reads the stored value only in the browser, after mount. Writes back whenever the ref changes.
+export const UseLS = <T>(id: string, defaultValue: T) => {
+  const state = ref<T>(defaultValue);
+  if (typeof window === 'undefined') return state;
+  onMounted(() => {
+    try {
+      const raw = window.localStorage.getItem(id);
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- stored JSON was written by UseLS itself
+      if (raw !== null) state.value = JSON.parse(raw) as T;
+    } catch {
+      // Unreadable storage or malformed JSON: keep the default.
+    }
+    watch(
+      state,
+      (value) => {
+        try {
+          if (value === undefined) window.localStorage.removeItem(id);
+          else window.localStorage.setItem(id, JSON.stringify(value));
+        } catch {
+          // Storage unavailable (private mode / quota): ignore.
+        }
+      },
+      { deep: true },
+    );
+  });
+  return state;
+};
 
 /// 2D Geometry Functions
 // Vector addition: translates point 'a' by summing all offset vectors 'b'

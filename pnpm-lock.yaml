@@ -130,9 +130,6 @@ importers:
       '@unhead/vue':
         specifier: ^3.1.7
         version: 3.5.5(@oxc-project/types@0.146.0)(@voidzero-dev/vite-plus-core@0.3.0(@types/node@22.20.8)(jiti@2.7.0)(typescript@6.0.3))(lightningcss@1.33.0)(oxc-parser@0.137.0)(vue@3.5.48(typescript@6.0.3))
-      '@vueuse/core':
-        specifier: ^15.1.0
-        version: 15.1.0(vue@3.5.48(typescript@6.0.3))
       pinia:
         specifier: ^4.1.1
         version: 4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.48(typescript@6.0.3))
@@ -831,9 +828,6 @@ packages:
   '@types/three@0.187.0':
     resolution: {integrity: sha512-v+vKNarUtk4n2QRZ4+CN5ygMM0ARUjXjIQl0R/unMUfmStFeVqGbgqarbrpoGTXRZoulSH16ePrVJVxPJEbMUA==}
 
-  '@types/web-bluetooth@0.0.22':
-    resolution: {integrity: sha512-4O7kU0Ut0irZvFyk3EvgDrzFYBQI80Puhkb65I7eV6WTZX4iOo5zoDrEfjDBRB7x5Stz31csoHO4hAjSiRTALw==}
-
   '@types/webxr@0.5.24':
     resolution: {integrity: sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==}
 
@@ -1114,22 +1108,6 @@ packages:
         optional: true
       vue:
         optional: true
-
-  '@vueuse/core@15.1.0':
-    resolution: {integrity: sha512-OuZ5ecLw/sikX0HFjlJM/p/PkfL0567Ntfov9G0jYlw92QqZpPVikZOoB1Mpe4unZ+7E/QQ+uFpEgAjj2FYRbw==}
-    engines: {node: '>=22'}
-    peerDependencies:
-      vue: ^3.5.0
-
-  '@vueuse/metadata@15.1.0':
-    resolution: {integrity: sha512-yHKFelRTdQdp7vdjXXEw68Wh9v8OgyxWm1v1aHbGM6Z4qbqHhB6QgB8MTNB76pZYh22wPeALCdr8qjShlxPBHA==}
-    engines: {node: '>=22'}
-
-  '@vueuse/shared@15.1.0':
-    resolution: {integrity: sha512-JAbQLO+vOULt8MPR4oRbvstBuztTTMIX4LOfCGeBvp9JSgj5OppZDing3gKDrmlyUQvYYFSPIX4dxkfJgdsxWQ==}
-    engines: {node: '>=22'}
-    peerDependencies:
-      vue: ^3.5.0
 
   '@yuku-codegen/binding-darwin-arm64@0.5.48':
     resolution: {integrity: sha512-yo96Oef12WzqnphInfz/eexVse3+kWgfGS5g2S3rFS3dcGn1ENW9xLFDZUP9rh+yP76DOq38wBoFi1+I9+6qBg==}
@@ -2295,8 +2273,6 @@ snapshots:
       fflate: 0.8.4
       meshoptimizer: 1.1.1
 
-  '@types/web-bluetooth@0.0.22': {}
-
   '@types/webxr@0.5.24': {}
 
   '@unhead/bundler@3.5.5(@oxc-project/types@0.146.0)(@voidzero-dev/vite-plus-core@0.3.0(@types/node@22.20.8)(jiti@2.7.0)(typescript@6.0.3))(lightningcss@1.33.0)(oxc-parser@0.137.0)(unhead@3.5.5(@voidzero-dev/vite-plus-core@0.3.0(@types/node@22.20.8)(jiti@2.7.0)(typescript@6.0.3)))':
@@ -2577,19 +2553,6 @@ snapshots:
   '@vue/tsconfig@0.9.1(typescript@6.0.3)(vue@3.5.48(typescript@6.0.3))':
     optionalDependencies:
       typescript: 6.0.3
-      vue: 3.5.48(typescript@6.0.3)
-
-  '@vueuse/core@15.1.0(vue@3.5.48(typescript@6.0.3))':
-    dependencies:
-      '@types/web-bluetooth': 0.0.22
-      '@vueuse/metadata': 15.1.0
-      '@vueuse/shared': 15.1.0(vue@3.5.48(typescript@6.0.3))
-      vue: 3.5.48(typescript@6.0.3)
-
-  '@vueuse/metadata@15.1.0': {}
-
-  '@vueuse/shared@15.1.0(vue@3.5.48(typescript@6.0.3))':
-    dependencies:
       vue: 3.5.48(typescript@6.0.3)
 
   '@yuku-codegen/binding-darwin-arm64@0.5.48':

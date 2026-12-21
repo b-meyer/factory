@@ -104,7 +104,7 @@ import { useHead } from '@unhead/vue';
 /// Implements the same algorithm as GetTranTooth/GetGearT in functions.ts, but inline with
 /// construction geometry visualization and interactive parameter controls.
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { CanvasSurface, Graphics } from '@/scripts/canvas2d';
+import { createCanvasSurface, Graphics } from '@/scripts/canvas2d';
 import {
   GetDistance,
   GetIntersection,
@@ -121,7 +121,7 @@ useHead({
 });
 //import { GetGearT } from '@/scripts/functions';
 /// Data
-const Surface = new CanvasSurface(); // Canvas 2D surface
+const Surface = createCanvasSurface(); // Canvas 2D surface
 const RBN = ref<number>(16); // Receiver Big gear tooth count (user input)
 const RSN = ref<number>(10); // Receiver Small gear tooth count (user input)
 const PA_Deg = ref<number>(25); // Pressure angle in degrees

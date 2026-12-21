@@ -67,7 +67,7 @@ import { useHead } from '@unhead/vue';
 /// Implements the same rolling-rack involute algorithm as GetTooth in functions.ts, but inline with
 /// optional visualization of intermediate construction geometry (tooth lines, pitch circles).
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { CanvasSurface, Graphics } from '@/scripts/canvas2d';
+import { createCanvasSurface, Graphics } from '@/scripts/canvas2d';
 import { GetDistance, GetIntersection } from '@/scripts/functions';
 import { SITE } from '@/site';
 /// Setup
@@ -76,7 +76,7 @@ useHead({
   meta: [{ name: 'description', content: 'Involute spur gear generator.' }],
 });
 /// Data
-const Surface = new CanvasSurface(); // Canvas 2D surface
+const Surface = createCanvasSurface(); // Canvas 2D surface
 const N = ref<number>(12); // Number of teeth
 const PA_Deg = ref<number>(25); // Pressure angle in degrees
 const Steps = ref<number>(10); // Involute resolution (steps per tooth angle)

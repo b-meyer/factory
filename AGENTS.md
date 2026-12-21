@@ -4,7 +4,7 @@ Machine-readable agent instructions. Humans read [README.md](./README.md).
 
 ## Project
 
-Factory: a sandbox UI for small projects (league pages, gear/motor tools, colour pickers, an icon browser). A single static site built with Vite+ (`vp`) + Vue 3 (`<script setup>`, TS strict) + Tailwind v4 (CSS-first) + `@quickwire/qssg` (static prerender) + file-based routing (`unplugin-vue-router`), with pinia, `@vueuse/core`, pixi.js and three. Built output deploys to one Azure Static Web App (`stapp-factory-prod` in `rg-factory-prod`, provisioned from `infra/main.bicep`) via GitHub Actions. No backend, database, auth, or tests.
+Factory: a sandbox UI for small projects (league pages, gear/motor tools, colour pickers, an icon browser). A single static site built with Vite+ (`vp`) + Vue 3 (`<script setup>`, TS strict) + Tailwind v4 (CSS-first) + `@quickwire/qssg` (static prerender) + file-based routing (`unplugin-vue-router`), with pinia and three (2D motor pages draw with the HTML5 Canvas 2D API via `src/scripts/canvas2d.ts`). Built output deploys to one Azure Static Web App (`stapp-factory-prod` in `rg-factory-prod`, provisioned from `infra/main.bicep`) via GitHub Actions. No backend, database, auth, or tests.
 
 The `pnpm-workspace.yaml` exists only for the dependency `catalog:` / overrides — this is **not** a monorepo; there are no workspace packages.
 
@@ -15,7 +15,7 @@ The `pnpm-workspace.yaml` exists only for the dependency `catalog:` / overrides 
 
   | URL                                                              | File                                                                 |
   | ---------------------------------------------------------------- | -------------------------------------------------------------------- |
-  | `/`                                                              | `src/pages/index.vue` (empty main area)                              |
+  | `/`                                                              | `src/pages/index.vue` (tool-launcher grid for Motor, Colors, Icons)  |
   | `/chilambda/playercards`, `/chilambda/beerdie`, `/chilambda/ffl` | `src/pages/chilambda/*.vue`                                          |
   | `/motor/gear`, `/motor/geart`, `/motor/stl`, `/motor/mk4`        | `src/pages/motor/*.vue`                                              |
   | `/Colors/Linux`, `/Colors/Human`                                 | `src/pages/Colors/*.vue`                                             |
@@ -61,8 +61,8 @@ Never run `pnpm` / `npm` / `yarn` directly — use `vp`.
 
 `qssg` renders every page in Node at build time. Setup code and `onBeforeMount` run there; `onMounted` does not.
 
-- Touch `document`, `window`, canvases, pixi.js or three.js only in `onMounted` (or later). `Icons.vue` reads `document.styleSheets` in `onMounted` for this reason.
-- Persist state with `UseLS` (`src/scripts/functions.ts`); it sets `initOnMounted`, so prerendered HTML uses the default and the stored value is applied after hydration.
+- Touch `document`, `window`, canvases or three.js only in `onMounted` (or later). `Icons.vue` lists icons from `bootstrap-icons/font/bootstrap-icons.json` rather than scanning stylesheets.
+- Persist state with `UseLS` (`src/scripts/functions.ts`); it is a small native `localStorage` + `ref` helper that keeps the default until `onMounted`, so prerendered HTML uses the default and the stored value is applied after hydration.
 - Import images (`import NoPic from '@/images/NoPic.png'`) rather than hard-coding `/src/...` paths, which don't exist in `dist/`.
 
 ## Hard rules
