@@ -52,7 +52,11 @@ onMounted(() => {
   const rules: CSSStyleRule[] = [];
   let cssRuleList: CSSRuleList;
   for (let i = 0; i < document.styleSheets.length; i++) {
-    cssRuleList = document.styleSheets[i].cssRules;
+    try {
+      cssRuleList = document.styleSheets[i].cssRules;
+    } catch {
+      continue; // Cross-origin stylesheets without CORS headers cannot be read.
+    }
     for (let j = 0; j < cssRuleList.length; j++) {
       if (cssRuleList[j].type !== 1) continue; // Check if this is actualy a CSSStyleRule
       rules.push(cssRuleList[j] as CSSStyleRule);
@@ -60,7 +64,9 @@ onMounted(() => {
   }
   // Get Icon Prefixes
   const prefixes: string[] = rules
-    .map((x) => GetGroup(/^i\[class\*=" (.+-)"\], i\[class\^="\1"\]$/, x.selectorText))
+    .map((x) =>
+      GetGroup(/^i\[class\^=["']?([a-z0-9]+-)["']?\], i\[class\*=" \1"\]$/, x.selectorText),
+    )
     .filter((x) => !!x) as string[];
   //Set List of Icons
   Icons.value = rules
