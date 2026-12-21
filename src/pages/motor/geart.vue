@@ -98,13 +98,13 @@
 
 <script setup lang="ts">
 import { useHead } from '@unhead/vue';
-import { Application, Graphics } from 'pixi.js';
 /// Variable-Speed Compound Gear Train Visualizer
 /// Renders two intermeshing gear sections (big/small) that produce variable rotational speed.
 /// The gear has asymmetric tooth profiles at the transition zone between sections.
 /// Implements the same algorithm as GetTranTooth/GetGearT in functions.ts, but inline with
 /// construction geometry visualization and interactive parameter controls.
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { CanvasSurface, Graphics } from '@/scripts/canvas2d';
 import {
   GetDistance,
   GetIntersection,
@@ -121,7 +121,7 @@ useHead({
 });
 //import { GetGearT } from '@/scripts/functions';
 /// Data
-const Surface = new Application(); // Pixi.js application instance
+const Surface = new CanvasSurface(); // Canvas 2D surface
 const RBN = ref<number>(16); // Receiver Big gear tooth count (user input)
 const RSN = ref<number>(10); // Receiver Small gear tooth count (user input)
 const PA_Deg = ref<number>(25); // Pressure angle in degrees
@@ -427,7 +427,7 @@ const Init = () => {
   // Draw red dots at each outline vertex for visualization
   const points = new Graphics();
   outline.map((x) => points.circle(x[0], x[1], 2));
-  // oxlint-disable-next-line unicorn/no-array-fill-with-reference-type -- pixi Graphics#fill, not Array#fill
+  // oxlint-disable-next-line unicorn/no-array-fill-with-reference-type -- Graphics#fill, not Array#fill
   points.fill({ color: 0xff0000 });
   Surface.stage.addChild(points);
 
@@ -436,12 +436,12 @@ const Init = () => {
   Surface.render();
 };
 /// Lifecycle
-onMounted(async () => {
+onMounted(() => {
   const viewport = document.getElementById('viewport')!;
-  // Initialize Pixi.js: transparent, antialiased, sized to viewport, manual rendering
-  await Surface.init({ backgroundAlpha: 0, antialias: true, resizeTo: viewport, autoStart: false });
-  viewport.appendChild(Surface.canvas);
+  // Canvas 2D surface: transparent, sized to the viewport, scaled for HiDPI, redrawn on resize.
+  Surface.mount(viewport, Init);
   Surface.stage.rotation = Math.PI; // Flip 180° so Y-up matches gear coordinates
   Init();
 });
+onUnmounted(() => Surface.destroy());
 </script>

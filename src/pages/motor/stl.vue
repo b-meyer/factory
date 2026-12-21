@@ -257,7 +257,19 @@
 
 <script setup lang="ts">
 import { useHead } from '@unhead/vue';
-import * as THREE from 'three';
+import {
+  ExtrudeGeometry,
+  LineBasicMaterial,
+  LineSegments,
+  Mesh,
+  MeshStandardMaterial,
+  PerspectiveCamera,
+  Scene,
+  Shape,
+  Vector2,
+  WebGLRenderer,
+  WireframeGeometry,
+} from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
 /// 3D Gear Viewer and STL Exporter
@@ -273,10 +285,7 @@ useHead({
   meta: [{ name: 'description', content: '3D gear viewer and STL exporter.' }],
 });
 /// Data
-let scene: THREE.Scene,
-  camera: THREE.PerspectiveCamera,
-  renderer: THREE.WebGLRenderer,
-  orbit: OrbitControls;
+let scene: Scene, camera: PerspectiveCamera, renderer: WebGLRenderer, orbit: OrbitControls;
 // Shared parameters across all gear types
 const Shared = reactive({
   PA_Deg: 25, // Pressure angle in degrees
@@ -323,8 +332,8 @@ const Points = computed(() => {
 const Max = computed(() => Math.max(...Points.value.flat())); // Maximum extent (for camera positioning)
 // Convert 2D profile to 3D extruded geometry
 const geometry = computed(() => {
-  const shape = new THREE.Shape(Points.value.map((x) => new THREE.Vector2(x[0], x[1])));
-  const extruded = new THREE.ExtrudeGeometry(shape, {
+  const shape = new Shape(Points.value.map((x) => new Vector2(x[0], x[1])));
+  const extruded = new ExtrudeGeometry(shape, {
     depth: Shared.Depth,
     bevelEnabled: false,
     steps: 1,
@@ -356,16 +365,16 @@ const GearChange = () => {
 const Init = () => {
   scene.clear();
   // Wireframe overlay: black edges for visibility
-  const wireFrame = new THREE.WireframeGeometry(geometry.value);
-  const lineMaterial = new THREE.LineBasicMaterial({ color: 0x000000 });
-  const meshMaterial = new THREE.MeshStandardMaterial({ emissive: 0x999999 }); // Self-lit gray surface
-  scene.add(new THREE.LineSegments(wireFrame, lineMaterial));
-  scene.add(new THREE.Mesh(geometry.value, meshMaterial));
+  const wireFrame = new WireframeGeometry(geometry.value);
+  const lineMaterial = new LineBasicMaterial({ color: 0x000000 });
+  const meshMaterial = new MeshStandardMaterial({ emissive: 0x999999 }); // Self-lit gray surface
+  scene.add(new LineSegments(wireFrame, lineMaterial));
+  scene.add(new Mesh(geometry.value, meshMaterial));
 };
 // Export current gear as a binary STL file for 3D printing
 const Export = () => {
   const exporter = new STLExporter();
-  const result = exporter.parse(new THREE.Mesh(geometry.value), { binary: true });
+  const result = exporter.parse(new Mesh(geometry.value), { binary: true });
   const blob = new Blob([result], { type: 'text/plain' });
   // Create a temporary download link and trigger the download
   const link = document.createElement('a');
@@ -380,9 +389,9 @@ const Export = () => {
 onMounted(async () => {
   const viewport = document.getElementById('viewport')!;
   // Initialize Three.js scene, camera, and renderer
-  scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(50, viewport.clientWidth / viewport.clientHeight, 0.1, 2000);
-  renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true }); // Transparent background
+  scene = new Scene();
+  camera = new PerspectiveCamera(50, viewport.clientWidth / viewport.clientHeight, 0.1, 2000);
+  renderer = new WebGLRenderer({ alpha: true, antialias: true }); // Transparent background
   renderer.setSize(viewport.clientWidth, viewport.clientHeight);
   renderer.setAnimationLoop(() => renderer.render(scene, camera)); // Continuous render for orbit controls
   orbit = new OrbitControls(camera, renderer.domElement); // Interactive rotation/zoom/pan

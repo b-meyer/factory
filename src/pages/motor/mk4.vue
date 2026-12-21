@@ -213,15 +213,15 @@
 
 <script setup lang="ts">
 import { useHead } from '@unhead/vue';
-import { Application, Container, Graphics } from 'pixi.js';
 /// Mk4 Motor Assembly — Animated Crank-Rotor Mechanism
 /// Renders a complete electric motor assembly with:
 ///   - A central main gear meshing with multiple crank arms
 ///   - Each crank arm has a compound variable-speed gear train
 ///   - Crank arms drive magnet housings (heads) in a reciprocating pattern
 ///   - A rotor with magnets rotates at the center
-/// Uses Pixi.js Container hierarchy for scene organization and ticker-based animation.
-import { ref, computed, reactive, onMounted } from 'vue';
+/// Uses a Container hierarchy on an HTML5 canvas for scene organization and animation-frame animation.
+import { ref, computed, reactive, onMounted, onUnmounted } from 'vue';
+import { CanvasSurface, Container, Graphics } from '@/scripts/canvas2d';
 import { GetGear, GetGearT, Rotate } from '@/scripts/functions';
 import { SITE } from '@/site';
 /// Setup
@@ -230,7 +230,7 @@ useHead({
   meta: [{ name: 'description', content: 'Animated Mk4 motor assembly.' }],
 });
 /// Data
-const Surface = new Application(); // Pixi.js application instance
+const Surface = new CanvasSurface(); // Canvas 2D surface
 // Container hierarchy: each container can be rotated/positioned independently
 const Rotor_C = new Container(); // Rotor assembly (magnets, rotates continuously)
 const GearM_C = new Container(); // Main central gear (rotates with rotor)
@@ -522,7 +522,7 @@ const Init = () => {
   }
   Surface.stage.addChild(Rotor_C);
 };
-// Animation loop: called every frame by the Pixi.js ticker
+// Animation loop: called every animation frame
 // Updates all moving parts based on elapsed time
 const Redraw = () => {
   const rotation = (Date.now() - Start) / (1000 * SPR); // Fractional rotation count since start
@@ -572,14 +572,20 @@ const Redraw = () => {
   GearM_C.rotation = Rotor_C.rotation = rotation * 2 * Math.PI;
 };
 /// Lifecycle
-onMounted(async () => {
-  const viewport = document.getElementById('viewport')!;
-  // Initialize Pixi.js with continuous rendering (autoStart defaults to true for animation)
-  await Surface.init({ backgroundAlpha: 0, antialias: true, resizeTo: viewport });
-  viewport.appendChild(Surface.canvas);
+const Center = () => {
   Surface.stage.position = { x: Surface.screen.width / 2, y: Surface.screen.height / 2 }; // Center stage
+};
+onMounted(() => {
+  const viewport = document.getElementById('viewport')!;
+  // Canvas 2D surface: transparent, sized to the viewport, scaled for HiDPI; re-center and rebuild on resize.
+  Surface.mount(viewport, () => {
+    Center();
+    Init();
+  });
+  Center();
   Surface.stage.rotation = Math.PI; // Flip 180° so Y-up matches assembly coordinates
   Init();
-  Surface.ticker.add(Redraw); // Start animation loop
+  Surface.start(Redraw); // Start animation loop
 });
+onUnmounted(() => Surface.destroy());
 </script>
