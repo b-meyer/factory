@@ -142,120 +142,133 @@ const drawNode = (ctx: CanvasRenderingContext2D, node: Container): void => {
   ctx.restore();
 };
 
-/// Owns a canvas filling a viewport element, sized to the element and scaled by devicePixelRatio.
-export class CanvasSurface {
-  // Created lazily in mount(): setup() also runs during the SSG prerender, where there is no document.
-  canvas: HTMLCanvasElement | null = null;
-  readonly stage = new Container();
-  readonly screen = { width: 0, height: 0 };
-  private ctx: CanvasRenderingContext2D | null = null;
-  private viewport: HTMLElement | null = null;
-  private observer: ResizeObserver | null = null;
-  private frame = 0;
-  private onFrame: (() => void) | null = null;
-  private onResize: (() => void) | null = null;
-  private dprQuery: MediaQueryList | null = null;
-
+/// Public API of a canvas surface created by createCanvasSurface().
+export interface CanvasSurface {
+  readonly stage: Container;
+  readonly screen: { width: number; height: number };
   /// Attach the canvas to the viewport. onResize runs after the viewport (or DPR) changes size.
-  mount(viewport: HTMLElement, onResize?: () => void): void {
-    this.viewport = viewport;
-    this.onResize = onResize ?? null;
-    const canvas = (this.canvas = document.createElement('canvas'));
-    this.ctx = canvas.getContext('2d');
+  mount(viewport: HTMLElement, onResize?: () => void): void;
+  /// Clear the canvas and draw the stage.
+  render(): void;
+  /// Run callback on every animation frame, then render. Replaces any running loop.
+  start(callback: () => void): void;
+  stop(): void;
+  /// Stop animation and observers and remove the canvas.
+  destroy(): void;
+}
+
+/// Creates a surface that owns a canvas filling a viewport element, sized to the element and
+/// scaled by devicePixelRatio. The canvas itself is created lazily in mount(): setup() also runs
+/// during the SSG prerender, where there is no document.
+export function createCanvasSurface(): CanvasSurface {
+  let canvas: HTMLCanvasElement | null = null;
+  const stage = new Container();
+  const screen = { width: 0, height: 0 };
+  let ctx: CanvasRenderingContext2D | null = null;
+  let viewport: HTMLElement | null = null;
+  let observer: ResizeObserver | null = null;
+  let frame = 0;
+  let onFrame: (() => void) | null = null;
+  let onResize: (() => void) | null = null;
+  let dprQuery: MediaQueryList | null = null;
+
+  function mount(target: HTMLElement, resizeCallback?: () => void): void {
+    viewport = target;
+    onResize = resizeCallback ?? null;
+    const created = (canvas = document.createElement('canvas'));
+    ctx = created.getContext('2d');
     // Absolute so the canvas never contributes to the flex layout of the viewport or its siblings.
-    canvas.style.display = 'block';
-    canvas.style.position = 'absolute';
-    canvas.style.left = '0';
-    canvas.style.top = '0';
-    if (getComputedStyle(viewport).position === 'static') viewport.style.position = 'relative';
-    viewport.appendChild(canvas);
-    this.resize();
-    this.observer = new ResizeObserver(() => this.handleResize());
-    this.observer.observe(viewport);
-    this.watchDpr();
+    created.style.display = 'block';
+    created.style.position = 'absolute';
+    created.style.left = '0';
+    created.style.top = '0';
+    if (getComputedStyle(target).position === 'static') target.style.position = 'relative';
+    target.appendChild(created);
+    resize();
+    observer = new ResizeObserver(() => handleResize());
+    observer.observe(target);
+    watchDpr();
   }
 
-  private watchDpr(): void {
-    this.dprQuery?.removeEventListener('change', this.handleDprChange);
-    this.dprQuery = window.matchMedia('(resolution: ' + window.devicePixelRatio + 'dppx)');
-    this.dprQuery.addEventListener('change', this.handleDprChange);
+  function watchDpr(): void {
+    dprQuery?.removeEventListener('change', handleDprChange);
+    dprQuery = window.matchMedia('(resolution: ' + window.devicePixelRatio + 'dppx)');
+    dprQuery.addEventListener('change', handleDprChange);
   }
 
-  private handleDprChange = (): void => {
-    this.watchDpr();
-    this.handleResize();
-  };
+  function handleDprChange(): void {
+    watchDpr();
+    handleResize();
+  }
 
-  private handleResize(): void {
-    if (!this.resize()) return;
-    if (this.onResize) this.onResize();
-    else if (!this.onFrame) this.render();
+  function handleResize(): void {
+    if (!resize()) return;
+    if (onResize) onResize();
+    else if (!onFrame) render();
   }
 
   /// Resize the backing store to the viewport. Returns true when the size actually changed.
-  private resize(): boolean {
-    if (!this.viewport) return false;
-    const width = this.viewport.clientWidth;
-    const height = this.viewport.clientHeight;
+  function resize(): boolean {
+    if (!viewport) return false;
+    const width = viewport.clientWidth;
+    const height = viewport.clientHeight;
     const dpr = window.devicePixelRatio || 1;
     const pixelWidth = Math.max(1, Math.round(width * dpr));
     const pixelHeight = Math.max(1, Math.round(height * dpr));
     if (
-      width === this.screen.width &&
-      height === this.screen.height &&
-      pixelWidth === this.canvas?.width &&
-      pixelHeight === this.canvas.height
+      width === screen.width &&
+      height === screen.height &&
+      pixelWidth === canvas?.width &&
+      pixelHeight === canvas.height
     )
       return false;
-    this.screen.width = width;
-    this.screen.height = height;
-    if (!this.canvas) return false;
-    this.canvas.width = pixelWidth;
-    this.canvas.height = pixelHeight;
-    this.canvas.style.width = width + 'px';
-    this.canvas.style.height = height + 'px';
+    screen.width = width;
+    screen.height = height;
+    if (!canvas) return false;
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
     return true;
   }
 
-  /// Clear the canvas and draw the stage.
-  render(): void {
-    const ctx = this.ctx;
-    if (!ctx || !this.canvas) return;
+  function render(): void {
+    if (!ctx || !canvas) return;
     const dpr = window.devicePixelRatio || 1;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawNode(ctx, this.stage);
+    drawNode(ctx, stage);
   }
 
-  /// Run callback on every animation frame, then render. Replaces any running loop.
-  start(callback: () => void): void {
-    this.stop();
-    this.onFrame = callback;
+  function start(callback: () => void): void {
+    stop();
+    onFrame = callback;
     const loop = () => {
-      this.onFrame?.();
-      this.render();
-      this.frame = requestAnimationFrame(loop);
+      onFrame?.();
+      render();
+      frame = requestAnimationFrame(loop);
     };
-    this.frame = requestAnimationFrame(loop);
+    frame = requestAnimationFrame(loop);
   }
 
-  stop(): void {
-    if (this.frame) cancelAnimationFrame(this.frame);
-    this.frame = 0;
-    this.onFrame = null;
+  function stop(): void {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    onFrame = null;
   }
 
-  /// Stop animation and observers and remove the canvas.
-  destroy(): void {
-    this.stop();
-    this.observer?.disconnect();
-    this.observer = null;
-    this.dprQuery?.removeEventListener('change', this.handleDprChange);
-    this.dprQuery = null;
-    this.canvas?.remove();
-    this.canvas = null;
-    this.ctx = null;
-    this.viewport = null;
+  function destroy(): void {
+    stop();
+    observer?.disconnect();
+    observer = null;
+    dprQuery?.removeEventListener('change', handleDprChange);
+    dprQuery = null;
+    canvas?.remove();
+    canvas = null;
+    ctx = null;
+    viewport = null;
   }
+
+  return { stage, screen, mount, render, start, stop, destroy };
 }

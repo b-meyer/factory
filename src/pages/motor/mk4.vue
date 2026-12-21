@@ -221,7 +221,7 @@ import { useHead } from '@unhead/vue';
 ///   - A rotor with magnets rotates at the center
 /// Uses a Container hierarchy on an HTML5 canvas for scene organization and animation-frame animation.
 import { ref, computed, reactive, onMounted, onUnmounted } from 'vue';
-import { CanvasSurface, Container, Graphics } from '@/scripts/canvas2d';
+import { createCanvasSurface, Container, Graphics } from '@/scripts/canvas2d';
 import { GetGear, GetGearT, Rotate } from '@/scripts/functions';
 import { SITE } from '@/site';
 /// Setup
@@ -230,7 +230,7 @@ useHead({
   meta: [{ name: 'description', content: 'Animated Mk4 motor assembly.' }],
 });
 /// Data
-const Surface = new CanvasSurface(); // Canvas 2D surface
+const Surface = createCanvasSurface(); // Canvas 2D surface
 // Container hierarchy: each container can be rotated/positioned independently
 const Rotor_C = new Container(); // Rotor assembly (magnets, rotates continuously)
 const GearM_C = new Container(); // Main central gear (rotates with rotor)

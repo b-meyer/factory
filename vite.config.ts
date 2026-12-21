@@ -83,7 +83,11 @@ export default defineConfig({
   // SITE.url from src/site.ts; a PUBLIC_SITE_URL env var, if set, wins over it in CI.
   plugins: [
     // Page-local components (e.g. src/pages/Colors/components/) live beside their pages but are not routes.
-    VueRouter({ dts: 'src/route-map.d.ts', exclude: ['src/pages/**/components/**'] }),
+    VueRouter({
+      dts: 'src/route-map.d.ts',
+      exclude: ['src/pages/**/components/**'],
+      caseSensitive: true,
+    }),
     vue(),
     tailwindcss(),
     ...ssgPlugin({ build: { hostname: SITE.url } }),

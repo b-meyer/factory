@@ -6,6 +6,7 @@ A sandbox UI for small projects: Vue 3 pages prerendered to static HTML and host
 
 | Section | Page         | URL                      |
 | ------- | ------------ | ------------------------ |
+| —       | Home         | `/`                      |
 | Leagues | Player Cards | `/chilambda/playercards` |
 | Leagues | Beer Die     | `/chilambda/beerdie`     |
 | Leagues | FFL          | `/chilambda/ffl`         |
@@ -17,15 +18,15 @@ A sandbox UI for small projects: Vue 3 pages prerendered to static HTML and host
 | Colors  | Human        | `/Colors/Human`          |
 | —       | Icons        | `/Icons`                 |
 
-The gear pages draw with pixi.js; STL renders with three.js and exports binary STL files. The home page (`/`) is the layout with an empty main area.
+The 2D gear pages (`/motor/gear`, `/motor/geart`, `/motor/mk4`) draw with the HTML5 Canvas 2D API (`src/scripts/canvas2d.ts`); STL renders with three.js and exports binary STL files. The home page (`/`) is a tool-launcher grid linking to the Motor, Colors and Icons pages.
 
 ## Stack
 
 | Layer      | Choice                                                                  |
 | ---------- | ----------------------------------------------------------------------- |
 | Build      | [Vite+](https://viteplus.dev) (`vp`) — Vite with the oxc fmt/lint stack |
-| Framework  | Vue 3 (`<script setup>` + TS strict), pinia, `@vueuse/core`             |
-| Graphics   | pixi.js (2D gears), three.js (3D viewer / STL export)                   |
+| Framework  | Vue 3 (`<script setup>` + TS strict), pinia                             |
+| Graphics   | HTML5 Canvas 2D (2D gears), three.js (3D viewer / STL export)           |
 | Routing    | `unplugin-vue-router` — file-based routes from `src/pages/`             |
 | Prerender  | `@quickwire/qssg` — every page built to static HTML at deploy time      |
 | Styling    | Tailwind v4 (CSS-first; no `tailwind.config.js`)                        |
@@ -59,7 +60,7 @@ src/
   layout/       Header.vue, Sidebar.vue
   pages/        Route components — file path = URL
     chilambda/  League pages + scripts/ (data, enums)
-    motor/      Gear tools (pixi.js, three.js)
+    motor/      Gear tools (Canvas 2D, three.js)
     Colors/     Colour pickers + components/ and scripts/ (store, models)
     (maintenance)/Icons.vue   Route group: served at /Icons
   scripts/      Main pinia store, shared functions (gear math, UseLS)
@@ -68,7 +69,7 @@ src/
 public/         Static assets + staticwebapp.config.json (served as-is)
 infra/          Azure Bicep deployment (main.bicep, main.bicepparam)
 vendor/         Vendored @quickwire/qssg tarball
-index.html      App shell (icon stylesheets, body classes)
+index.html      App shell (body classes)
 vite.config.ts  Plugins (vue, vue-router, tailwind, qssg), @/ alias, port 51460, fmt/lint config
 ```
 
@@ -105,4 +106,4 @@ az staticwebapp secrets list -g rg-factory-prod -n stapp-factory-prod --query "p
 
 - **SPA fallback** — unmatched routes rewrite to `/index.html`.
 - **Caching** — HTML is served `no-cache`; the hashed `/assets/*` bundle gets `max-age=31536000, immutable`.
-- **Security headers** — a `Content-Security-Policy` plus HSTS, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: SAMEORIGIN` and `X-Content-Type-Options: nosniff`. The CSP is self-only except where the site needs more: `data:`/`blob:` images, and `blob:` workers and connections for pixi.js and three.js. Adding another external origin means widening the matching directive.
+- **Security headers** — a `Content-Security-Policy` plus HSTS, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: SAMEORIGIN` and `X-Content-Type-Options: nosniff`. The CSP is self-only except for `data:`/`blob:` images. Adding another external origin means widening the matching directive.
