@@ -1,66 +1,105 @@
-@import "tailwindcss";
-@import "./theme.css";
+@import 'tailwindcss';
+@import './theme.css';
 
 @layer components {
-   input[type='checkbox'] { @apply h-14 w-14 appearance-none rounded-sm shadow-sm flex justify-center items-center enabled:cursor-pointer disabled:opacity-70; }
-   input[type='checkbox']:checked { @apply bg-blue-500 enabled:hover:bg-blue-550 font-['bootstrap-icons'] before:content-['\f26e'] before:text-white before:text-18 before:leading-none; }
-   input[type='checkbox']:not(:checked) { @apply bg-white border border-gray-200 enabled:hover:border-gray-400/75; }
+  input[type='checkbox'] {
+    @apply flex h-14 w-14 appearance-none items-center justify-center rounded-sm shadow-sm enabled:cursor-pointer disabled:opacity-70;
+  }
+  input[type='checkbox']:checked {
+    @apply enabled:hover:bg-blue-550 before:text-18 bg-blue-500 font-['bootstrap-icons'] before:leading-none before:text-white before:content-['\f26e'];
+  }
+  input[type='checkbox']:not(:checked) {
+    @apply border border-gray-200 bg-white enabled:hover:border-gray-400/75;
+  }
 
-   select { @apply h-30 px-10 outline-none card flex justify-between items-center enabled:cursor-pointer disabled:opacity-70 hover:bg-gray-50; appearance: base-select; }
-   ::picker(select) { @apply shadow rounded border-none; appearance: base-select; background: none; }
-   select::picker-icon { @apply text-gray-800 m-0 w-14 text-12 flex justify-center; }
-   option { @apply h-30 px-10 flex justify-between border border-gray-200 bg-gray-25 text-gray-800 first:rounded-t last:rounded-b not-last:border-b-0 hover:bg-gray-50 checked:font-bold; }
-   option::checkmark { @apply order-1 font-['bootstrap-icons'] content-['\f26e'] w-14 text-14; } 
+  select {
+    @apply card flex h-30 items-center justify-between px-10 outline-none hover:bg-gray-50 enabled:cursor-pointer disabled:opacity-70;
+    appearance: base-select;
+  }
+  ::picker(select) {
+    @apply rounded border-none shadow;
+    appearance: base-select;
+    background: none;
+  }
+  select::picker-icon {
+    @apply text-12 m-0 flex w-14 justify-center text-gray-800;
+  }
+  option {
+    @apply bg-gray-25 flex h-30 justify-between border border-gray-200 px-10 text-gray-800 not-last:border-b-0 first:rounded-t last:rounded-b checked:font-bold hover:bg-gray-50;
+  }
+  option::checkmark {
+    @apply text-14 order-1 w-14 font-['bootstrap-icons'] content-['\f26e'];
+  }
 }
 
 /* Utilities */
 @utility link {
-   @apply text-blue-500 hover:text-blue-600 underline;
-   &:visited { @apply text-purple-500 hover:text-purple-600; }
+  @apply text-blue-500 underline hover:text-blue-600;
+  &:visited {
+    @apply text-purple-500 hover:text-purple-600;
+  }
 }
 @utility required {
-   @apply !-ml-8 before:!pr-1 before:!text-red-500 before:!content-['*'];
+  @apply !-ml-8 before:!pr-1 before:!text-red-500 before:!content-['*'];
 }
 @utility card {
-   @apply bg-gray-25 shadow overflow-hidden rounded text-gray-900 border border-gray-200;
+  @apply bg-gray-25 overflow-hidden rounded border border-gray-200 text-gray-900 shadow;
 }
 @utility tab {
-   @apply rounded-t flex items-center h-30 px-10 z-10 border border-gray-200 -mb-1 -ml-1 first:ml-0;
-   &.active { @apply bg-gray-25 border-b-0 pb-1; }
-   &:not(.active) { @apply bg-gray-50 cursor-pointer; }
+  @apply z-10 -mb-1 -ml-1 flex h-30 items-center rounded-t border border-gray-200 px-10 first:ml-0;
+  &.active {
+    @apply bg-gray-25 border-b-0 pb-1;
+  }
+  &:not(.active) {
+    @apply cursor-pointer bg-gray-50;
+  }
 }
 @utility btn {
-   @apply rounded shadow-sm border bg-gray-50 box-content hover:not-disabled:bg-gray-100 border-gray-200 disabled:border-gray-100 text-gray-900 hover:not-disabled:text-black disabled:text-gray-500 not-disabled:cursor-pointer;
+  @apply box-content rounded border border-gray-200 bg-gray-50 text-gray-900 shadow-sm not-disabled:cursor-pointer hover:not-disabled:bg-gray-100 hover:not-disabled:text-black disabled:border-gray-100 disabled:text-gray-500;
 }
 @utility btn-outline {
-   @apply btn bg-inherit hover:not-disabled:border-gray-400;
+  @apply btn bg-inherit hover:not-disabled:border-gray-400;
 }
 @utility btn-primary {
-   @apply btn bg-primary-400 hover:not-disabled:bg-primary-500 border-primary-550/75 disabled:border-primary-450;
+  @apply btn bg-primary-400 hover:not-disabled:bg-primary-500 border-primary-550/75 disabled:border-primary-450;
 }
 @utility btn-green {
-   @apply btn bg-green-400 hover:not-disabled:bg-green-500 border-green-550/75 disabled:border-green-450;
+  @apply btn border-green-550/75 disabled:border-green-450 bg-green-400 hover:not-disabled:bg-green-500;
 }
 @utility btn-red {
-   @apply btn bg-red-400 hover:not-disabled:bg-red-500 border-red-550/75 disabled:border-red-450;
+  @apply btn border-red-550/75 disabled:border-red-450 bg-red-400 hover:not-disabled:bg-red-500;
 }
 @utility btn-group {
-   @apply flex;
-   &>*+* { @apply !rounded-l-none !border-l-0 hover:!border-l; }
-   &>*:has(+ *) { @apply !rounded-r-none; }
-   &>*:has(+ *:hover) { @apply !border-r-0; }
+  @apply flex;
+  & > * + * {
+    @apply !rounded-l-none !border-l-0 hover:!border-l;
+  }
+  & > *:has(+ *) {
+    @apply !rounded-r-none;
+  }
+  & > *:has(+ *:hover) {
+    @apply !border-r-0;
+  }
 }
 @utility border-input {
-   &:not(.border-input .border-input) { @apply !border !border-gray-300 hover:!border-gray-400/75 focus-within:!ring-1 focus-within:!ring-gray-400/20 !shadow-sm !outline-none; }
+  &:not(.border-input .border-input) {
+    @apply !border !border-gray-300 !shadow-sm !outline-none focus-within:!ring-1 focus-within:!ring-gray-400/20 hover:!border-gray-400/75;
+  }
 }
 @utility scrollbar {
-   & *::-webkit-scrollbar { @apply w-3 h-3 rounded-[10px] }
-   & *::-webkit-scrollbar-track { @apply rounded-[10px] }
-   & *::-webkit-scrollbar-thumb { @apply h-3 bg-gray-150/50 rounded-[10px] }
+  & *::-webkit-scrollbar {
+    @apply h-3 w-3 rounded-[10px];
+  }
+  & *::-webkit-scrollbar-track {
+    @apply rounded-[10px];
+  }
+  & *::-webkit-scrollbar-thumb {
+    @apply bg-gray-150/50 h-3 rounded-[10px];
+  }
 }
 @utility grid-table {
-   @apply flex flex-col *:grid *:border-b **:border-gray-400 *:first:!border-b-gray-900 *:even:bg-gray-50 *:text-center *:*:not-last:border-r *:*:px-3 *:*:truncate -mb-1;
+  @apply -mb-1 flex flex-col *:grid *:*:truncate *:border-b *:*:px-3 *:text-center **:border-gray-400 *:*:not-last:border-r *:first:!border-b-gray-900 *:even:bg-gray-50;
 }
 @utility x-XA {
-   @apply before:content-['\03A7\039b'] before:text-14 not-italic;
+  @apply before:text-14 not-italic before:content-['\03A7\039b'];
 }
