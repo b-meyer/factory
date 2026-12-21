@@ -1,0 +1,31 @@
+allowBuilds:
+  vue-demi: true
+catalog:
+  # Pin vite-plus and the vite→core alias to EXACT matching versions and bump them in
+  # lockstep — always via `vp migrate`, never by hand. Floating (`@latest`/`^`) lets core
+  # and vite-plus desync across releases, and the npm-alias + overrides scheme doesn't
+  # re-resolve the alias on a range bump.
+  #
+  # No `vitest` entry: this app has no test files, so `vp migrate` dropped the pin rather
+  # than carrying it. The rule is pin where you test — qssg and qdocs keep theirs.
+  #
+  # oxc-parser is declared because @unhead/vue 3.4.0 demoted it from a dependency of
+  # @unhead/bundler to an OPTIONAL PEER. Today 3.1.7 still brings it in transitively, which
+  # is the only reason this build works; a lockfile rewrite would drop it and the build
+  # would die with "Unhead build transforms require a parser".
+  oxc-parser: ^0.137.0
+  vite: npm:@voidzero-dev/vite-plus-core@0.3.0
+  vite-plus: 0.3.0
+
+# Delay installing freshly published versions — the window in which a compromised release
+# is usually caught and pulled. Declared rather than inherited: the default moves with the
+# package manager (0 in pnpm 10.x and 11.9.0, 1440 from later 11.x), so leaving it implicit
+# means the gate differs between a laptop and CI wherever the two run different pnpms.
+minimumReleaseAge: 1440
+overrides:
+  vite@*: 'catalog:'
+peerDependencyRules:
+  allowAny:
+    - vite
+  allowedVersions:
+    vite: '*'

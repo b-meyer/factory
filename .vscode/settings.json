@@ -1,30 +1,26 @@
 {
-   "editor.mouseWheelZoom": true,
-   "editor.tabSize": 3,
-   "editor.detectIndentation": false,
-   "editor.formatOnSave": true,
-   "editor.codeActionsOnSave": {
-      "source.fixAll": "explicit"
-   },
-   "eslint.rules.customizations": [
-      { "rule": "*", "fixable": true, "severity": "off" }
-   ],
-   "explorer.fileNesting.enabled": true,
-   "explorer.fileNesting.patterns": {
-      ".env": ".env.*, telerik-license.*",
-      "package.json": "package-lock.json",
-      "tsconfig.json": "tsconfig.*, env.d.ts",
-      "vite.config.*": "index.html, eslint*"
-   },
-   "files.associations": { "*.css": "tailwindcss" },
-   "json.format.keepLines": true,
-   "html.format.extraLiners": "",
-   "html.format.indentInnerHtml": true,
-   "tailwindCSS.lint.cssConflict": "ignore",
-   "[json]": { "editor.defaultFormatter": "vscode.json-language-features" },
-   "[jsonc]": { "editor.defaultFormatter": "vscode.json-language-features" },
-   "[tailwindcss]": { "editor.defaultFormatter": "bradlc.vscode-tailwindcss" },
-   "[javascript]": { "editor.defaultFormatter": "dbaeumer.vscode-eslint" },
-   "[typescript]": { "editor.defaultFormatter": "dbaeumer.vscode-eslint" },
-   "[vue]": { "editor.defaultFormatter": "dbaeumer.vscode-eslint" }
+  "editor.tabSize": 2,
+  "editor.detectIndentation": false,
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.oxc": "explicit"
+  },
+  "npm.scriptRunner": "vp",
+  "oxc.fmt.configPath": "./vite.config.ts",
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    ".env": ".env*",
+    "package.json": "package-lock.json, pnpm*.yaml",
+    ".gitignore": ".gitattributes",
+    "vite.config.*": "env.d.ts, index.html, tsconfig*, *.md, *.yml, .npmrc",
+    "*.vue": "${capture}.*.ts",
+    "*.ts": "${capture}.*.ts"
+  },
+  "explorer.sortOrder": "type",
+  "files.associations": { "*.css": "tailwindcss" },
+  "tailwindCSS.lint.cssConflict": "ignore",
+  "[tailwindcss]": { "editor.defaultFormatter": "bradlc.vscode-tailwindcss" }
 }
