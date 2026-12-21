@@ -67,16 +67,17 @@ const mainStore = useMainStore();
 /// Data
 const Active = ref<MenuCategory>(null!);
 const Menu = [
-  {
-    Category: MenuCategory.ChiLambda,
-    Icon: 'x-XA',
-    Links: [
-      { Text: 'Player Cards', Link: '/chilambda/playercards' },
-      { Text: 'Beer Die', Link: '/chilambda/beerdie' },
-      { Text: 'FFL', Link: '/chilambda/ffl' },
-      //{ Text: 'Bags', Link: '/chilambda/bags' },
-    ],
-  },
+  // XA (Chi Lambda / Leagues) menu hidden for now; routes in src/pages/chilambda/ still work via direct links.
+  // {
+  //   Category: MenuCategory.ChiLambda,
+  //   Icon: 'x-XA',
+  //   Links: [
+  //     { Text: 'Player Cards', Link: '/chilambda/playercards' },
+  //     { Text: 'Beer Die', Link: '/chilambda/beerdie' },
+  //     { Text: 'FFL', Link: '/chilambda/ffl' },
+  //     //{ Text: 'Bags', Link: '/chilambda/bags' },
+  //   ],
+  // },
   {
     Category: MenuCategory.Motor,
     Icon: 'bi-gear',
