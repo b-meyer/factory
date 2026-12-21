@@ -2,7 +2,7 @@
   <aside class="bg-primary-700 text-gray-150 absolute inset-0 z-50 flex w-220 flex-col">
     <div class="bg-primary-750 relative flex h-50 items-center justify-center">
       <a class="" href="/">
-        <i class="text-24 fa-city" />
+        <i class="text-24 bi-buildings" />
       </a>
       <div
         class="absolute right-0 flex h-50 w-50 items-center justify-center md:hidden"

@@ -32,7 +32,7 @@ The gear pages draw with pixi.js; STL renders with three.js and exports binary S
 | Head / SEO | `@unhead/vue` — `useHead` per page                                      |
 | Hosting    | Azure Static Web App, deployed from GitHub Actions                      |
 
-`@quickwire/qssg` is vendored as `vendor/quickwire-qssg-0.2.0.tgz` and installed from that file, so no private feed or `.npmrc` is needed. Everything else comes from the public npm registry. Bootstrap Icons are vendored in `public/icons/bootstrap/` (from `b-meyer/icons`); the Font Awesome, Kendo, Material Design and Microsoft icon stylesheets come from `https://icons.bmeyer.xyz/`. All are linked in `index.html`.
+`@quickwire/qssg` is vendored as `vendor/quickwire-qssg-0.2.0.tgz` and installed from that file, so no private feed or `.npmrc` is needed. Everything else comes from the public npm registry. Bootstrap Icons is the only icon font and is installed from npm (`bootstrap-icons`) and bundled with the app CSS.
 
 ## Quickstart
 

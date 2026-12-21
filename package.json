@@ -24,6 +24,7 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-vue": "^6.0.7",
     "@vue/tsconfig": "^0.9.1",
+    "bootstrap-icons": "^1.13.2",
     "oxc-parser": "catalog:",
     "tailwindcss": "^4.3.2",
     "typescript": "~6.0.3",
