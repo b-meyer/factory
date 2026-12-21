@@ -21,7 +21,7 @@ The `pnpm-workspace.yaml` exists only for the dependency `catalog:` / overrides 
   | `/Colors/Linux`, `/Colors/Human`                                 | `src/pages/Colors/*.vue`                                             |
   | `/Icons`                                                         | `src/pages/(maintenance)/Icons.vue` (route group: folder not in URL) |
 
-  Route matching is case-insensitive (vue-router default), so the sidebar's lowercase `/colors/linux` links still reach `/Colors/Linux`. Keep existing URL case when renaming files.
+  Keep exact URL case in links and filenames: Azure SWA static file lookup is case-sensitive, so a wrong-case link misses the prerendered HTML, hits `navigationFallback` (`/index.html`), and causes a Vue hydration mismatch.
 
 - **Page-local code** — `src/pages/<section>/scripts/*.ts` (stores, data, enums) and `src/pages/<section>/components/*.vue`. `components/` folders are excluded from routing in `vite.config.ts`; `.ts` files are never routes.
 - **Layout** — `src/App.vue` renders the sidebar (`src/layout/Sidebar.vue`), header (`src/layout/Header.vue`) and `<main>` around `<RouterView />`. Sidebar visibility lives in the pinia main store (`src/scripts/store.ts`), persisted to localStorage.

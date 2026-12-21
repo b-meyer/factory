@@ -92,8 +92,8 @@ const Menu = [
     Category: MenuCategory.Colors,
     Icon: 'bi-palette',
     Links: [
-      { Text: 'Linux', Link: '/colors/linux' },
-      { Text: 'Human', Link: '/colors/human' },
+      { Text: 'Linux', Link: '/Colors/Linux' },
+      { Text: 'Human', Link: '/Colors/Human' },
     ],
   },
   [{ Icon: 'bi-lightning-charge', Text: 'Icons', Link: '/Icons' }],
