@@ -96,8 +96,10 @@ const UpdatePos = (e: TouchEvent | MouseEvent) => {
   let page;
   const touch = e as TouchEvent,
     mouse = e as MouseEvent;
-  if (touch?.touches) page = touch?.touches[0]; // Any touch event
-  else if (mouse?.buttons === 1 || mouse?.type === 'mousedown') page = mouse; // Mouse Move + Left Click OR Mouse Down
+  if (touch?.touches)
+    page = touch?.touches[0]; // Any touch event
+  else if (mouse?.buttons === 1 || mouse?.type === 'mousedown')
+    page = mouse; // Mouse Move + Left Click OR Mouse Down
   else return; // Dont update
   const rect = picker.value!.getBoundingClientRect(); // Control bounding dimensions
   pos.x = Math.min(1, Math.max(0, (page.pageX - rect.left) / rect.width)); // Set marker y pos
